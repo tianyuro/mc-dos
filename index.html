@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>大肥鲸整合包制作器</title>
+    <title>大肥鲸整合包制作器 (官方源版)</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <style>
@@ -12,7 +12,6 @@
         body { background-color: var(--bg-color); color: var(--text-main); height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
         
         .top-bar { padding: 15px 20px; font-size: 18px; font-weight: bold; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
-        
         .page-container { flex: 1; padding: 15px; padding-bottom: 80px; overflow-y: auto; display: none; -webkit-overflow-scrolling: touch; }
         .page-container.active { display: block; animation: fadeIn 0.2s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -26,19 +25,15 @@
         .btn { width: 100%; padding: 14px; border-radius: 8px; border: none; font-size: 15px; font-weight: bold; color: white; background-color: var(--accent); cursor: pointer; margin-top: 10px; transition: 0.2s;}
         .btn:active { transform: scale(0.98); }
         .btn-secondary { background-color: #2d303e; }
+        .btn-blue { background-color: #0078D7; text-decoration: none; text-align: center; display: block; }
         
-        .bottom-nav { 
-            position: fixed; bottom: 0; left: 0; right: 0; 
-            height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
-            background-color: var(--card-bg); border-top: 1px solid var(--border-color); 
-            display: flex; justify-content: space-around; align-items: center; z-index: 9999; 
-        }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(60px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background-color: var(--card-bg); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; align-items: center; z-index: 9999; }
         .nav-item { color: var(--text-sub); font-size: 14px; cursor: pointer; padding: 10px 20px; transition: 0.2s; user-select: none; }
         .nav-item.active { color: var(--accent); font-weight: bold; }
         
         .progress-bar { width: 100%; height: 6px; background-color: #2d303e; border-radius: 3px; margin-top: 10px; overflow: hidden; }
         .progress-fill { height: 100%; background-color: var(--accent); width: 0%; transition: width 0.3s; }
-        #fetchStatus, #modStatus { font-size: 12px; margin-top: 5px; display: block; }
+        #fetchStatus, #modStatus, #statusText { font-size: 12px; margin-top: 5px; display: block; }
         .link-display { font-size: 13px; word-break: break-all; color: #58a6ff; margin-top: 15px; display: none; font-weight: bold; text-decoration: underline; text-align: center; }
         
         .file-list { max-height: 150px; overflow-y: auto; background: #121318; padding: 10px; border-radius: 8px; font-size: 12px; color: #66dd66; }
@@ -49,38 +44,35 @@
 
     <div class="top-bar">🐋 大肥鲸整合包制作器</div>
 
-    <!-- 页面 1：游戏下载 -->
     <div id="page-download" class="page-container active">
         <div class="card">
-            <div class="card-title">配置游戏核心</div>
+            <div class="card-title">配置游戏核心 (官方源)</div>
             <div class="input-group">
                 <label>选择游戏版本</label>
                 <select id="versionSelect" class="form-control">
-                    <option value="">正在连接官方镜像库...</option>
+                    <option value="">正在直连 Mojang 官方库...</option>
                 </select>
                 <span id="fetchStatus" style="color: #e04f3f;">初始化...</span>
             </div>
         </div>
         
         <div class="card">
-            <div class="card-title">云端打包并生成直链</div>
-            <div style="font-size: 13px; color: var(--text-sub); margin-bottom: 10px;" id="statusText">准备就绪</div>
+            <div class="card-title">官方源串行打包</div>
+            <div style="font-size: 13px; color: var(--text-sub); margin-bottom: 10px;" id="statusText">准备就绪 (排队下载，绝不卡死)</div>
             <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-            <button class="btn" id="startBtn" onclick="generateBlobLink()">☁️ 一键打包核心与Mod</button>
+            <button class="btn" id="startBtn" onclick="generateFullZip()">☁️ 开始官方源全量打包</button>
             <a id="downloadLink" class="link-display" href="#" download>点击这里下载 ZIP</a>
         </div>
     </div>
 
-    <!-- 页面 2：前置库 -->
     <div id="page-library" class="page-container">
         <div class="card">
-            <div class="card-title">前置文件下载</div>
+            <div class="card-title">前置文件下载 (Modrinth 官方)</div>
             <div class="input-group">
                 <label>选择前置文件</label>
                 <select id="depSelect" class="form-control">
                     <option value="https://cdn.modrinth.com/data/P7dR8mSH/versions/r7bcp0zC/fabric-api-0.92.2%2B1.20.1.jar">Fabric API (1.20.1)</option>
                     <option value="https://cdn.modrinth.com/data/AANobbMI/versions/mc1.20.1-0.5.8/sodium-fabric-mc1.20.1-0.5.8%2Bbuild.23.jar">Sodium (钠优化 1.20.1)</option>
-                    <option value="https://cdn.modrinth.com/data/GchcoTOW/versions/2.0.1/oculus-mc1.20.1-1.6.9.jar">Oculus (光影前置 1.20.1)</option>
                 </select>
             </div>
             <button class="btn" onclick="downloadDependency()">⬇️ 添加到打包队列</button>
@@ -88,10 +80,9 @@
         </div>
     </div>
     
-    <!-- 页面 3：Mod 库 -->
     <div id="page-mods" class="page-container">
         <div class="card">
-            <div class="card-title">在线 Mod 下载</div>
+            <div class="card-title">在线 Mod 下载 (Modrinth 官方)</div>
             <div class="input-group">
                 <label>选择 Mod</label>
                 <select id="modSelect" class="form-control">
@@ -112,7 +103,6 @@
         </div>
     </div>
 
-    <!-- 页面 4：整合包 -->
     <div id="page-manage" class="page-container">
         <div class="card">
             <div class="card-title">打包暂存区</div>
@@ -123,7 +113,6 @@
         </div>
     </div>
 
-    <!-- 底部导航栏 -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="switchPage('download', this)">游戏</div>
         <div class="nav-item" onclick="switchPage('library', this)">前置</div>
@@ -132,6 +121,7 @@
     </div>
 
     <script>
+        // 官方原版接口
         const OFFICIAL_MIRROR = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
         let extraFilesQueue = []; 
 
@@ -145,7 +135,7 @@
         async function loadVersions() {
             const selectEl = document.getElementById('versionSelect');
             const statusEl = document.getElementById('fetchStatus');
-            statusEl.innerText = "⏳ 正在直连官方库...";
+            statusEl.innerText = "⏳ 正在直连 Mojang 官方库...";
 
             try {
                 const res = await fetch(OFFICIAL_MIRROR);
@@ -171,10 +161,10 @@
                         selectEl.appendChild(optgroup);
                     }
                 }
-                statusEl.innerText = `✅ 加载成功！共 ${data.versions.length} 个版本。`;
+                statusEl.innerText = `✅ 官方直连成功！共 ${data.versions.length} 个版本。`;
                 statusEl.style.color = "#66dd66";
             } catch (e) {
-                statusEl.innerText = "❌ 网络请求失败。";
+                statusEl.innerText = "❌ 官方网络请求失败。";
                 statusEl.style.color = "red";
             }
         }
@@ -238,7 +228,8 @@
             updateQueueUI();
         }
 
-        async function generateBlobLink() {
+        // =========== 官方源：真·串行排队打包 ===========
+        async function generateFullZip() {
             const version = document.getElementById('versionSelect').value;
             if(!version) return alert("请先选择游戏核心版本！");
             
@@ -248,48 +239,76 @@
             const dlLink = document.getElementById('downloadLink');
             
             btn.disabled = true;
-            btn.innerText = "打包中...";
+            btn.innerText = "正在拉取官方文件，请勿锁屏...";
             dlLink.style.display = "none";
-            progressFill.style.width = "20%";
-            statusText.innerText = "1/3 正在拉取游戏配置...";
+            progressFill.style.width = "5%";
+            statusText.innerText = "1/4 正在拉取官方版本 JSON...";
 
             try {
                 const manifest = await (await fetch(OFFICIAL_MIRROR)).json();
                 const versionData = manifest.versions.find(v => v.id === version);
-                const vJson = await (await fetch(versionData.url)).json();
                 
-                progressFill.style.width = "40%";
-                statusText.innerText = "2/3 正在将核心与Mod写入内存...";
-
+                // 拉取官方具体版本的 JSON
+                const vJsonRes = await fetch(versionData.url);
+                const vJson = await vJsonRes.json();
+                
                 const zip = new JSZip();
-                
                 zip.file(`versions/${version}/${version}.json`, JSON.stringify(vJson, null, 2));
-                zip.file(`versions/${version}/${version}.jar`, "此处为jar占位符，真实文件过大");
+
+                // 真实下载 Client.jar (官方源)
+                progressFill.style.width = "15%";
+                statusText.innerText = "2/4 正在下载游戏核心 client.jar...";
+                const clientUrl = vJson.downloads.client.url;
+                const clientBlob = await (await fetch(clientUrl)).blob();
+                zip.file(`versions/${version}/${version}.jar`, clientBlob);
+
+                // 真实下载 Libraries (官方源，串行排队)
+                progressFill.style.width = "30%";
+                const libs = vJson.libraries.filter(lib => lib.downloads && lib.downloads.artifact);
                 
+                for (let i = 0; i < libs.length; i++) {
+                    const lib = libs[i];
+                    const libUrl = lib.downloads.artifact.url;
+                    const libPath = lib.downloads.artifact.path;
+                    
+                    statusText.innerText = `3/4 下载官方依赖库... (${i + 1}/${libs.length})`;
+                    
+                    try {
+                        // await 保证排队下载，绝不并发导致崩溃
+                        const libBlob = await (await fetch(libUrl)).blob();
+                        zip.file(`libraries/${libPath}`, libBlob);
+                    } catch(e) {
+                        console.warn("依赖库下载失败:", libPath);
+                    }
+                    
+                    let pct = 30 + Math.floor(((i + 1) / libs.length) * 55);
+                    progressFill.style.width = `${pct}%`;
+                }
+
+                // 写入 Mod
+                progressFill.style.width = "90%";
+                statusText.innerText = "4/4 正在合并 Mod 并压缩 ZIP...";
                 if (extraFilesQueue.length > 0) {
                     extraFilesQueue.forEach(item => {
                         zip.file(`mods/${item.name}`, item.blob);
                     });
                 }
 
-                progressFill.style.width = "80%";
-                statusText.innerText = "3/3 正在内存压缩并生成直链...";
-
                 const content = await zip.generateAsync({ type: "blob" });
                 const blobUrl = URL.createObjectURL(content);
                 
                 progressFill.style.width = "100%";
-                statusText.innerText = `✅ 打包成功！(共合并 ${extraFilesQueue.length} 个 Mod/前置)`;
+                statusText.innerText = `✅ 官方包打包成功！(包含核心及 ${extraFilesQueue.length} 个 Mod)`;
                 btn.innerText = "重新打包";
                 btn.disabled = false;
 
                 dlLink.style.display = "block";
                 dlLink.href = blobUrl;
-                dlLink.download = `MC_${version}_Custom.zip`;
-                dlLink.innerText = `⬇️ 点击下载 MC_${version}_Custom.zip`;
+                dlLink.download = `MC_${version}_Official.zip`;
+                dlLink.innerText = `⬇️ 点击下载 MC_${version}_官方整合包`;
 
             } catch (e) {
-                statusText.innerText = "❌ 打包失败：" + e.message;
+                statusText.innerText = "❌ 打包失败 (可能网络断开或内存不足)：" + e.message;
                 btn.innerText = "重试";
                 btn.disabled = false;
             }
